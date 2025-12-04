@@ -136,10 +136,10 @@ More specifically, the `priority` property can be used to ensure the notificatio
 
 ```
     //Dispatch a notification updating background task status – low priority
-    Document.ariaNotify( “Background task completed”, { “priority”:”none”, “notificationID”:”StatusUpdate” });
+    document.ariaNotify( "Background task completed", { "priority":"none", "notificationID":"StatusUpdate" });
 
     //Dispatch a high priority notification that data may be lost
-    Document.ariaNotify(“Unable to save changes, lost connection to server”, { “priority”:”important”, “notificationID”:”ServerError” });
+    document.ariaNotify("Unable to save changes, lost connection to server", { "priority":"important", "notificationID":"ServerError" });
 ````
 
 Assuming the initial low priority string hasn’t already started to be acted upon (spoken/Brailled), the high priority item is guaranteed to be placed ahead of the lower priority and will be processed first, followed by the lower priority notification. This ensures that important messages that the user should be aware of are processed and are supplied to the user first.
@@ -149,19 +149,19 @@ Assuming the initial low priority string hasn’t already started to be acted up
 ```
     // User has initiated an action which starts a generation process of data. During the status of the generation,
     // a more critical status needs to be sent to the user
-    document.querySelector("#dataStatus”).ariaNotify( “generating content “ ( “notificationID”:”statusUpdate” });
+    document.querySelector("#dataStatus").ariaNotify( "generating content " { "notificationID":"statusUpdate" });
 
     // …
 
-    document.querySelector("#dataStatus”).ariaNotify( “processing data “, { “notificationID”:”statusUpdate” });
+    document.querySelector("#dataStatus").ariaNotify( "processing data ", { "notificationID":"statusUpdate" });
 
     // …
 
-    document.querySelector("#dataStatus”).ariaNotify( “counting items “, { “notificationID”:”statusUpdate” } );
+    document.querySelector("#dataStatus").ariaNotify( "counting items ", { "notificationID":"statusUpdate" } );
 
     // …
 
-    Document.ariaNotify( “ server connection lost “, { “priority”:”important”,  “notificationID”:”serverStatus” } );
+    document.ariaNotify( " server connection lost ", { "priority":"important",  "notificationID":"serverStatus" } );
 ```
 
 As content is being generated, the user is informed of that status. When something more serious occurs, such as losing server access, the server error is prioritized above any pending status updates.
@@ -194,7 +194,7 @@ Along with the `priority`, the web author also has control over whether or not t
         UpdateProgressBarVisual(percent)
 
         // Report progress to ariaNotify. interrupt none will cause each percent update to be fully spoken
-        document.querySelector("#progressBar”).ariaNotify( “Progress is ${currentValue}“, { “notificationID”:”progressBar”, “priority”:”none”, “interrupt”:”none” });
+        document.querySelector("#progressBar").ariaNotify( "Progress is ${currentValue}", { "notificationID":"progressBar", "priority":"none", "interrupt":"none" });
         if (percent < 100) {
             setTimeout(simulateProgress, 100);
         }
@@ -214,7 +214,7 @@ Along with the `priority`, the web author also has control over whether or not t
 
         // Report progress to ariaNotify. interrupt all will cause each percentage update to interrupt any existing
         // percentage that may be speaking, flush any pending percentages, and add the latest
-        document.querySelector("#progressBar”).ariaNotify( “Progress is ${currentValue}“, { “notificationID”:”progressBar”, “priority”:”none”, “interrupt”:”all” });
+        document.querySelector("#progressBar").ariaNotify( "Progress is ${currentValue}", { "notificationID":"progressBar", "priority":"none", "interrupt":"all" });
         if (percent < 100) {
             setTimeout(simulateProgress, 100);
         }
@@ -236,7 +236,7 @@ How long it takes to speak the current percentage will determine the number of s
 
         // Report progress to ariaNotify. interrupt pending will allow the current percentage to finish speaking,
         // flush any pending percentages, and add the latest
-        document.querySelector(“#progressBar”).ariaNotify( “Progress is ${currentValue}“, { “notificationID”:”progressBar”, “priority”:”none”, “interrupt”:”pending” });
+        document.querySelector("#progressBar").ariaNotify( "Progress is ${currentValue}", { "notificationID":"progressBar", "priority":"none", "interrupt":"pending" });
         if (percent < 100) {
             setTimeout(simulateProgress, 100);
         }
@@ -253,8 +253,8 @@ On the other hand, the web authors of the iframe will be able to add notificatio
 ### Relationship to ARIA Live Regions
 There are some similarities between `ariaNotify` and the existing ARIA live regions. This section maps the existing ARIA live region configuration attributes to the options available with `ariaNotify`:
 
-- `aria-live=”assertive”` is the equivalent of `priority: important` and `interrupt: none`
-- `aria-live=”polite”` is the equivalent of `priority: none` and `interrupt: none`
+- `aria-live="assertive"` is the equivalent of `priority: important` and `interrupt: none`
+- `aria-live="polite"` is the equivalent of `priority: none` and `interrupt: none`
 
 Beyond the above, the additional functionality provided by `ariaNotify` is not supported and cannot be mapped back directly to ARIA live regions.
 
@@ -263,22 +263,22 @@ In the case of assistive tools that do not yet support `ariaNotify`, we propose 
 
 1. The message payload for `ariaNotify` is equivalent to the contents of an ARIA live region.
 2. The `notificationID` is dropped entirely.
-3. `“priority: important”` and `“priority: none”` correspond to `aria-live=”assertive”` and `aria-live=”polite”` ARIA live attributes, respectively.
+3. `"priority: important"` and `"priority: none"` correspond to `aria-live="assertive"` and `aria-live="polite"` ARIA live attributes, respectively.
 4. ARIA live regions do not support interruptibility, so all behavior of `interrupt` defaults to `none`.
  
 Note that there is no exact mapping of `ariaNotify` back to ARIA live regions, and our proposal reflects a best effort to achieve similar behavior. There are cases where we will not be able to get the intended behavior using ARIA live regions. For example:
 
 ```
-    element.ariaNotify(“This message is normal.”, { “priority”: “none”, “interrupt”: “none”);
-    element.ariaNotify(“This message should interrupt”, { “priority”: “none”, “interrupt”: “all” });
+    element.ariaNotify("This message is normal.", { "priority": "none", "interrupt": "none");
+    element.ariaNotify("This message should interrupt", { "priority": "none", "interrupt": "all" });
 ```
 
-In the above case, when `ariaNotify` is supported, the expected behavior would be for the second notification to silence the current one and flush all other queued notifications from element with `“priority: none”`. However, the fallback is not able to silence or flush existing notifications, as that behavior is not supported in ARIA live regions.
+In the above case, when `ariaNotify` is supported, the expected behavior would be for the second notification to silence the current one and flush all other queued notifications from element with `"priority: none"`. However, the fallback is not able to silence or flush existing notifications, as that behavior is not supported in ARIA live regions.
 
 In the case that the web browser does not yet support `ariaNotify`, it is the responsibility of the web author to detect and fallback to ARIA live regions. The above conversion may serve as a guide on how to do so. One can detect whether or not `ariaNotify` is supported by checking if the method exists on the document or element in question:
 
 ```
-    If (“ariaNotify” in element) {
+    if ("ariaNotify" in element) {
         element.ariaNotify(…);
     }
 ```
@@ -320,7 +320,7 @@ Opportunities exist to mitigate against these possibilities:
 The API could easily be extended by adding another optional property for Braille strings. For example:
 
 ```
-    document.ariaNotify( "3 stars”, {“braille”:”***”} );
+    document.ariaNotify( "3 stars", {"braille":"***"} );
 ```
 
 2. There may also be a use case where an author would want to allow the speech string to be marked up to guarantee a specific pronunciation. This can be useful in cases where the speech engine may not produce the best experience for the user. 
@@ -330,7 +330,7 @@ For example, maybe you would like “911” pronounce as “9 1 1” in some cas
 The API could easily be extended by adding another property for strings marked up with, say, SSML:
 
 ```
-    document.ariaNotify( "911", {"SSML":"<say-as interpret-as=\x22\"""digits\x22""">911" );
+    document.ariaNotify( "911", {"SSML":"<say-as interpret-as=\x22\"""digits\x22""">911"} );
 ```
 
 ## FAQ
