@@ -191,6 +191,7 @@ Along with the `priority`, the web author also has control over whether or not t
     Let percent = 0;
     Function simulateProgress() {
         percent += 1;
+        let currentValue = percent;
         UpdateProgressBarVisual(percent)
 
         // Report progress to ariaNotify. interrupt none will cause each percent update to be fully spoken
@@ -210,6 +211,7 @@ Along with the `priority`, the web author also has control over whether or not t
     Let percent = 0;
     Function simulateProgress() {
         percent += 1;
+        let currentValue = percent;
         UpdateProgressBarVisual(percent)
 
         // Report progress to ariaNotify. interrupt all will cause each percentage update to interrupt any existing
@@ -232,6 +234,7 @@ How long it takes to speak the current percentage will determine the number of s
     Let percent = 0;
     Function simulateProgress() {
         percent += 1;
+        let currentValue = percent;
         UpdateProgressBarVisual(percent)
 
         // Report progress to ariaNotify. interrupt pending will allow the current percentage to finish speaking,
