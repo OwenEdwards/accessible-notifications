@@ -269,7 +269,7 @@ In the case of assistive tools that do not yet support `ariaNotify`, we propose 
 Note that there is no exact mapping of `ariaNotify` back to ARIA live regions, and our proposal reflects a best effort to achieve similar behavior. There are cases where we will not be able to get the intended behavior using ARIA live regions. For example:
 
 ```
-    element.ariaNotify("This message is normal.", { "priority": "none", "interrupt": "none");
+    element.ariaNotify("This message is normal.", { "priority": "none", "interrupt": "none" });
     element.ariaNotify("This message should interrupt", { "priority": "none", "interrupt": "all" });
 ```
 
